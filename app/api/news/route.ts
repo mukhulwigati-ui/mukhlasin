@@ -24,7 +24,7 @@ function timeAgo(dateString: string) {
 export async function GET() {
   try {
     // 🚀 QUERY GROQ TETAP DIJAGA KUALITASNYA
-    const query = `*[_type == "news"] | order(publishedAt desc)[0..11] {
+    const query = `*[_type == "news" && defined(slug.current) && (!defined(publishedAt) || publishedAt <= now())] | order(publishedAt desc)[0..11] {
       "id": _id,
       "slug": slug.current,
       title,
@@ -60,6 +60,6 @@ export async function GET() {
 
   } catch (error: any) {
     console.error('🔥 Fetch News API Error:', error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Berita sementara tidak tersedia.' }, { status: 500 });
   }
 }

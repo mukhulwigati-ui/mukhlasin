@@ -16,7 +16,6 @@ interface CampaignItem {
   targetRaw?: number;
   daysLeft?: number;
   donorsCount?: number;
-  donors?: any[];
 }
 
 interface CampaignProps {
@@ -29,15 +28,8 @@ interface CampaignProps {
 export default function Campaign({ initialData = [], mendesak = [], unggulan = [], pilihan = [] }: CampaignProps) {
   const getCollected = (item: CampaignItem) => Number(item.collectedAmount ?? item.collectedRaw ?? 0);
 
-  const getDonorsCount = (item: CampaignItem) => {
-    if (item.donorsCount && item.donorsCount > 0) return item.donorsCount;
-    if (item.donors && item.donors.length > 0) return item.donors.length;
-    const collected = getCollected(item);
-    if (collected > 0) {
-      return Math.max(1, Math.floor(collected / 50000));
-    }
-    return 0;
-  };
+  const getDonorsCount = (item: CampaignItem) => item.donorsCount ?? 0;
+  const displayed = initialData.length ? initialData : pilihan;
 
   return (
     <div className="space-y-6 w-full text-left">
@@ -47,7 +39,7 @@ export default function Campaign({ initialData = [], mendesak = [], unggulan = [
         <section className="bg-white p-4 sm:p-5 border border-gray-200/90 shadow-sm space-y-3.5 rounded-xl">
           <div className="flex justify-between items-center">
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Penggalangan Dana Mendesak</h2>
-            <Link href="/campaign/mendesak" className="text-xs font-bold text-emerald-800 hover:underline">
+            <Link href="/program?section=mendesak" className="text-xs font-bold text-emerald-800 hover:underline">
               Lihat Semua &gt;
             </Link>
           </div>
@@ -62,7 +54,7 @@ export default function Campaign({ initialData = [], mendesak = [], unggulan = [
               return (
                 <Link key={item.id} href={`/campaign/${item.slug}`} className="group border border-gray-200/90 overflow-hidden p-3 bg-gray-50/60 space-y-2.5 block hover:shadow-md transition rounded-xl">
                   <div className="aspect-[16/10] bg-gray-200 overflow-hidden relative rounded-lg">
-                    <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    <img src={item.image || "/images/og-home.jpg"} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                     {item.daysLeft && (
                       <span className="absolute top-2 left-2 bg-emerald-800 text-white text-[10px] font-bold px-2 py-0.5 shadow rounded-md">
                         {item.daysLeft} hari lagi
@@ -91,7 +83,7 @@ export default function Campaign({ initialData = [], mendesak = [], unggulan = [
         <section className="bg-white p-4 sm:p-5 border border-gray-200/90 shadow-sm space-y-3.5 rounded-xl">
           <div className="flex justify-between items-center">
             <h2 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Program Unggulan</h2>
-            <Link href="/campaign/unggulan" className="text-xs font-bold text-emerald-800 hover:underline">
+            <Link href="/program?section=unggulan" className="text-xs font-bold text-emerald-800 hover:underline">
               Lihat Semua &gt;
             </Link>
           </div>
@@ -106,7 +98,7 @@ export default function Campaign({ initialData = [], mendesak = [], unggulan = [
               return (
                 <Link key={item.id} href={`/campaign/${item.slug}`} className="group border border-gray-200/90 overflow-hidden p-3 bg-gray-50/60 space-y-2.5 block hover:shadow-md transition rounded-xl">
                   <div className="aspect-[16/10] bg-gray-200 overflow-hidden rounded-lg">
-                    <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    <img src={item.image || "/images/og-home.jpg"} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                   </div>
                   <h3 className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 leading-snug group-hover:text-emerald-800 transition-colors">{item.title}</h3>
                   <div className="space-y-1">
@@ -126,24 +118,24 @@ export default function Campaign({ initialData = [], mendesak = [], unggulan = [
       )}
 
       {/* ================= SECTION 3: PROGRAM PILIHAN ================= */}
-      {pilihan.length > 0 && (
+      {displayed.length > 0 && (
         <section className="bg-white p-4 sm:p-5 border border-gray-200/90 shadow-sm space-y-3.5 rounded-xl">
           <div className="flex justify-between items-center">
-            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">Program Pilihan</h2>
-            <Link href="/campaign/pilihan" className="text-xs font-bold text-emerald-800 hover:underline">
+            <h2 className="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">{initialData.length ? "Daftar Program" : "Program Pilihan"}</h2>
+            {!initialData.length && <Link href="/program?section=pilihan" className="text-xs font-bold text-emerald-800 hover:underline">
               Lihat Semua &gt;
-            </Link>
+            </Link>}
           </div>
           <p className="text-xs sm:text-sm text-slate-500 font-normal">Pilih program yang berarti bagi Anda dan Mereka</p>
 
           <div className="space-y-3.5 pt-1">
-            {pilihan.map((item) => {
+            {displayed.map((item) => {
               const collected = getCollected(item);
               const donorCount = getDonorsCount(item);
               return (
                 <Link key={item.id} href={`/campaign/${item.slug}`} className="group flex gap-3.5 items-center border-b border-gray-100 pb-3.5 last:border-none block hover:opacity-90 transition">
                   <div className="w-28 sm:w-32 aspect-[16/10] bg-gray-200 overflow-hidden shrink-0 shadow-inner rounded-lg">
-                    <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    <img src={item.image || "/images/og-home.jpg"} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                   </div>
                   <div className="flex-1 space-y-1.5 py-0.5">
                     <h3 className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 leading-snug group-hover:text-emerald-800 transition-colors">{item.title}</h3>

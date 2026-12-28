@@ -1,83 +1,29 @@
-// app/program/page.tsx
-import React from 'react';
-import { createClient } from '@sanity/client';
-import Campaign from '@/components/Campaign';
+import Link from "next/link";
+import type { Metadata } from "next";
+import Campaign from "@/components/Campaign";
+import { publicClient, PROGRAM_FILTER, type PublicDocument } from "@/lib/public-content";
+import { documentSlug, publicMetadata } from "@/lib/public-seo";
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 0;
-
-// Inisialisasi Sanity Client di level server
-const serverClient = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'xqggeww8',
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
-  useCdn: false,
-  apiVersion: '2024-01-01',
-  token: process.env.SANITY_API_TOKEN,
-});
-
-async function getProgramsData() {
-  try {
-    // 🚀 Perbaikan GROQ: Menyertakan pengambilan field donors & perhitungan jumlah donatur
-    const data = await serverClient.fetch(
-      `*[_type in ["program", "campaign"] && active != false] | order(order asc, _createdAt desc) {
-        "id": _id,
-        "title": title,
-        "slug": slug.current,
-        "image": coalesce(mainImage.asset->url, image.asset->url, banner.asset->url),
-        "category": category,
-        "collectedRaw": coalesce(collectedAmount, collected, 0),
-        "targetRaw": coalesce(targetAmount, 50000000),
-        "daysLeft": daysLeft,
-        "donors": donors,
-        "donorsCount": coalesce(donorsCount, count(donors), 0)
-      }`
-    );
-
-    if (Array.isArray(data)) {
-      return data.map((item: any) => ({
-        id: item.id || Math.random().toString(),
-        title: item.title,
-        slug: item.slug || '',
-        image: item.image || '/images/placeholder.jpg',
-        category: item.category || 'Kebaikan',
-        collectedRaw: item.collectedRaw,
-        targetRaw: item.targetRaw,
-        daysLeft: item.daysLeft || null,
-        donors: item.donors || [],
-        donorsCount: item.donorsCount || (item.donors ? item.donors.length : 0),
-      }));
-    }
-    return [];
-  } catch (error) {
-    console.error('🔥 Server Fetch Error di Halaman Program:', error);
-    return [];
-  }
+export const dynamic = "force-dynamic";
+type Props = {searchParams: Promise<{section?: string; cat?: string}>};
+const sectionLabels: Record<string, string> = {mendesak:"Program Mendesak", unggulan:"Program Unggulan", pilihan:"Program Pilihan"};
+export async function generateMetadata({searchParams}: Props): Promise<Metadata> {
+  const params = await searchParams;
+  return publicMetadata("/program", "Program Kebaikan", "Lihat program sosial, sedekah dan infak Yayasan Darul Mukhlasin Kroya.", {noindex:Boolean(params.section || params.cat)});
 }
 
-export default async function ProgramPage() {
-  const initialPrograms = await getProgramsData();
-
-  return (
-    <div className="min-h-screen bg-stone-50 pt-6 pb-24">
-      {/* 🚀 KUNCI FRAME MOBILE-FIRST (max-w-md mx-auto) */}
-      <div className="w-full max-w-md mx-auto px-3 space-y-4">
-        
-        {/* Header Judul Halaman Mobile */}
-        <div className="text-center space-y-1 bg-white p-5 border border-stone-200/80 shadow-xs">
-          <h1 className="text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">
-            Semua Program Kebaikan
-          </h1>
-          <p className="text-xs text-stone-500 font-normal">
-            Pilih dan tunaikan infak terbaik Anda secara instan & amanah
-          </p>
-        </div>
-
-        {/* List Card Program */}
-        <div className="pt-2">
-          <Campaign initialData={initialPrograms} />
-        </div>
-
-      </div>
-    </div>
-  );
+export default async function ProgramPage({searchParams}: Props) {
+  const {section, cat} = await searchParams;
+  const all = await publicClient.fetch<PublicDocument[]>(`*[${PROGRAM_FILTER}] | order(order asc,_createdAt desc) {
+    "id":_id,title,"slug":slug.current,"image":coalesce(mainImage.asset->url,image.asset->url,banner.asset->url), "category":coalesce(category->title,category),sectionType,
+    "collectedRaw":coalesce(collectedAmount,collectedRaw,collected,0),"targetRaw":targetAmount,daysLeft,"donorsCount":coalesce(donorsCount,count(donors),0)
+  }`, {}, {cache:"no-store"});
+  const sectionKey = typeof section === "string" && sectionLabels[section] ? section : "";
+  const categoryKey = typeof cat === "string" ? cat.toLowerCase().slice(0,80).replace(/infaq/g,"infak").replace(/-/g," ") : "";
+  const programs = (Array.isArray(all)?all:[]).filter(p => documentSlug(p.slug) && p.title && (!sectionKey || p.sectionType===sectionKey) && (!categoryKey || `${p.category || ""} ${p.title}`.toLowerCase().replace(/infaq/g,"infak").includes(categoryKey))).map(p => ({...p,image:p.image || "/images/og-home.jpg"}));
+  return <main className="min-h-screen bg-stone-50 pt-6 pb-24"><div className="w-full max-w-md mx-auto px-3 space-y-4">
+    <header className="bg-white p-5 border border-stone-200 text-left"><h1 className="text-xl font-extrabold">{sectionLabels[sectionKey] || "Semua Program Kebaikan"}</h1><p className="text-sm mt-2">Program sosial Yayasan Darul Mukhlasin Kroya.</p>
+    {(sectionKey || categoryKey) && <Link className="underline text-emerald-800" href="/program">Lihat semua program</Link>}</header>
+    {programs.length > 0 ? <Campaign initialData={programs}/> : <p className="bg-white rounded-lg p-4 text-slate-600">Belum ada program aktif dalam kategori ini. <Link href="/program" className="underline">Lihat semua program</Link>.</p>}
+  </div></main>;
 }

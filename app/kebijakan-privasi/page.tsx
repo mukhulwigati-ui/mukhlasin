@@ -1,16 +1,10 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { publicMetadata } from '@/lib/public-seo';
 import Link from 'next/link';
 
 // 🚀 OPTIMASI SEO MASTER KEBIJAKAN PRIVASI
-export const metadata: Metadata = {
-  title: 'Kebijakan Privasi | Perlindungan Data Donatur mukhlasin.or.id',
-  description: 'Kebijakan privasi resmi mukhlasin.or.id (Yayasan Darul Mukhlasin Kroya, Cilacap). Pelajari bagaimana kami mengumpulkan, menggunakan, dan melindungi data pribadi serta informasi transaksi Anda secara aman.',
-  keywords: ['kebijakan privasi mukhlasin', 'yayasan darul mukhlasin kroya', 'keamanan data donatur', 'privasi mukhlasin.or.id', 'perlindungan data'],
-  alternates: {
-    canonical: '/kebijakan-privasi',
-  },
-};
+export const metadata: Metadata = publicMetadata("/kebijakan-privasi", "Kebijakan Privasi | Perlindungan Data Donatur mukhlasin.or.id", "Kebijakan privasi resmi mukhlasin.or.id (Yayasan Darul Mukhlasin Kroya, Cilacap). Pelajari bagaimana kami mengumpulkan, menggunakan, dan melindungi data pribadi serta informasi transaksi Anda secara aman.");
 
 export default function KebijakanPrivasiPage() {
   return (

@@ -1,17 +1,11 @@
 // app/refund-policy/page.tsx
 import React from 'react';
 import type { Metadata } from 'next';
+import { publicMetadata } from '@/lib/public-seo';
 import Link from 'next/link';
 
 // 🚀 OPTIMASI SEO MASTER
-export const metadata: Metadata = {
-  title: 'Kebijakan Pengembalian Dana (Refund) | islami.or.id',
-  description: 'Pelajari kebijakan dan ketentuan pengembalian dana (refund) untuk transaksi donasi, infak, zakat, atau layanan sosial di platform islami.or.id.',
-  keywords: ['kebijakan refund islami.or.id', 'pengembalian dana donasi', 'syarat refund', 'bantuan transaksi'],
-  alternates: {
-    canonical: '/refund-policy',
-  },
-};
+export const metadata: Metadata = publicMetadata("/refund-policy", "Kebijakan Pengembalian Dana (Refund) | islami.or.id", "Pelajari kebijakan dan ketentuan pengembalian dana (refund) untuk transaksi donasi, infak, zakat, atau layanan sosial di platform islami.or.id.");
 
 export default function RefundPolicyPage() {
   return (

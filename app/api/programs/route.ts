@@ -23,7 +23,7 @@ export async function GET() {
         targetAmount,
         daysLeft,
         description,
-        donors,
+        "donors": donors[]{name,amount,date},
         reports
       },
       "transactions": *[_type == "donationTransaction" && status == "success"] {
@@ -60,18 +60,16 @@ export async function GET() {
       }));
 
       // 3. Gabungkan donatur manual dari Sanity CMS + donatur transaksi asli DOKU
-      const manualDonors = Array.isArray(program.donors) ? program.donors : [];
+      const manualDonors = Array.isArray(program.donors) ? program.donors.map((d: any)=>({name: d.name || "Hamba Allah",amount: Number(d.amount || 0),date:d.date || ""})) : [];
       const combinedDonors = [...manualDonors, ...formattedTxDonors];
 
       const rawAmount = Number(program.collectedAmount ?? program.collectedRaw ?? program.collected ?? 0);
       const targetAmount = Number(program.targetAmount || 50000000);
       
-      let totalDonorsCount = combinedDonors.length;
+      const totalDonorsCount = combinedDonors.length;
       
       // Fallback cerdas jika transaksi belum tercatat tapi dana sudah masuk (misal 340rb)
-      if (totalDonorsCount === 0 && rawAmount > 0) {
-        totalDonorsCount = Math.max(1, Math.floor(rawAmount / 50000));
-      }
+
 
       return {
         id: program.id,
@@ -80,7 +78,7 @@ export async function GET() {
         title: program.title,
         category: program.category || 'Kemanusiaan',
         sectionType: program.sectionType || 'pilihan',
-        image: program.image || 'https://via.placeholder.com/385x176?text=No+Image',
+        image: program.image || '/images/og-home.jpg',
         collected: `Rp ${rawAmount.toLocaleString('id-ID')}`,
         collectedRaw: rawAmount,
         collectedAmount: rawAmount,
@@ -107,6 +105,6 @@ export async function GET() {
 
   } catch (error: any) {
     console.error('🔥 Sanity Fetch Error:', error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Program sementara tidak tersedia." }, { status: 500 });
   }
 }

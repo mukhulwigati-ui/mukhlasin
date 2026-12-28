@@ -33,7 +33,7 @@ const HOME_TITLE =
   "mukhlasin.or.id | Yayasan Darul Mukhlasin Kroya";
 
 const HOME_DESCRIPTION =
-  "Platform sedekah, zakat, dan wakaf terpercaya.";
+  "Kenali program kebaikan, kegiatan dan layanan Yayasan Darul Mukhlasin Kroya, Cilacap.";
 
 // ============================================================================
 // GAMBAR OPEN GRAPH HOMEPAGE
@@ -78,7 +78,7 @@ export const metadata: Metadata = {
   // --------------------------------------------------------------------------
 
   description:
-    "Salurkan sedekah, infak, zakat, dan wakaf terbaik Anda melalui program terpercaya di mukhlasin.or.id.",
+    "Informasi yayasan, program kebaikan, kalkulator zakat dan kabar Yayasan Darul Mukhlasin Kroya, Cilacap.",
 
   // --------------------------------------------------------------------------
   // PWA
@@ -131,9 +131,7 @@ export const metadata: Metadata = {
   // CANONICAL
   // --------------------------------------------------------------------------
 
-  alternates: {
-    canonical: SITE_URL,
-  },
+
 
   // --------------------------------------------------------------------------
   // OPEN GRAPH
@@ -145,8 +143,6 @@ export const metadata: Metadata = {
     title: HOME_TITLE,
 
     description: HOME_DESCRIPTION,
-
-    url: SITE_URL,
 
     siteName: SITE_NAME,
 
@@ -227,33 +223,13 @@ export const metadata: Metadata = {
   // ROBOTS
   // --------------------------------------------------------------------------
 
-  robots: {
-    index: true,
-
-    follow: true,
-
-    googleBot: {
-      index: true,
-
-      follow: true,
-
-      "max-video-preview": -1,
-
-      "max-image-preview": "large",
-
-      "max-snippet": -1,
-    },
-  },
-
   // --------------------------------------------------------------------------
   // GOOGLE SEARCH CONSOLE
   //
   // Kalau sudah mempunyai verification token asli, ganti nilai di bawah.
   // --------------------------------------------------------------------------
 
-  verification: {
-    google: "google-site-verification-token-anda",
-  },
+
 };
 
 // ============================================================================

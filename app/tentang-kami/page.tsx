@@ -1,16 +1,10 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { publicMetadata } from '@/lib/public-seo';
 import Link from 'next/link';
 
 // 🚀 OPTIMASI SEO HALAMAN TENTANG KAMI
-export const metadata: Metadata = {
-  title: 'Tentang Kami | Profil Lembaga Resmi Yayasan Darul Mukhlasin Kroya',
-  description: 'Mengenal lebih dekat Yayasan Darul Mukhlasin Kroya, Cilacap (mukhlasin.or.id), lembaga sosial kemanusiaan dan keagamaan yang berkhidmat untuk kemaslahatan ummat, pendidikan quran, serta pemberdayaan dhuafa.',
-  keywords: ['profil yayasan darul mukhlasin', 'tentang mukhlasin', 'mukhlasin.or.id', 'lembaga sosial amanah cilacap', 'sedekah online'],
-  alternates: {
-    canonical: '/tentang-kami',
-  },
-};
+export const metadata: Metadata = publicMetadata("/tentang-kami", "Tentang Kami | Profil Lembaga Resmi Yayasan Darul Mukhlasin Kroya", "Mengenal lebih dekat Yayasan Darul Mukhlasin Kroya, Cilacap (mukhlasin.or.id), lembaga sosial kemanusiaan dan keagamaan yang berkhidmat untuk kemaslahatan ummat, pendidikan quran, serta pemberdayaan dhuafa.");
 
 export default function TentangKamiPage() {
   return (

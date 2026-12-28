@@ -4,7 +4,7 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
-import { createClient } from 'next-sanity';
+import { createClient } from '@sanity/client';
 
 const sanityClient = createClient({
   // 🚀 Menggunakan fallback 'a45erd4y' agar konsisten dengan konfigurasi project Anda
@@ -25,7 +25,7 @@ export async function GET(request: Request) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const q = searchParams.get('q') || '';
+    const q = (searchParams.get('q') || '').trim().slice(0,100);
 
     if (!q.trim()) {
       return NextResponse.json({ success: true, data: [] });
@@ -34,7 +34,7 @@ export async function GET(request: Request) {
     // ===================================================================
     // 🚀 JURUS SAKTI 2: Logika Kondisional Kategori (String vs Reference)
     // ===================================================================
-    const query = `*[(_type == "news" || _type == "program") && title match $keyword] {
+    const query = `*[( (_type == "news" && (!defined(publishedAt) || publishedAt <= now())) || (_type in ["program","campaign"] && active != false)) && defined(slug.current) && title match $keyword][0...50] {
       "id": _id,
       "type": _type,
       "slug": slug.current,
@@ -52,6 +52,6 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: true, data: results });
   } catch (error: any) {
     console.error('Search API Route error:', error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: 'Pencarian sementara tidak tersedia.' }, { status: 500 });
   }
 }

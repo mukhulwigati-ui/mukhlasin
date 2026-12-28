@@ -53,7 +53,7 @@ function SearchResultsContent() {
         {!loading && results.length > 0 ? (
           <div className="space-y-3.5">
             {results.map((item) => {
-              const targetUrl = item.type === 'news' ? `/news/${item.slug}` : `/campaign/${item.slug}`;
+              const targetUrl = item.type === 'news' ? `/blog/${encodeURIComponent(item.slug)}` : `/campaign/${item.slug}`;
               const displayUrl = item.type === 'news' 
                 ? `mukhlasin.or.id › news › ${item.slug}` 
                 : `mukhlasin.or.id › campaign › ${item.slug}`;

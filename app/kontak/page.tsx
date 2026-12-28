@@ -1,16 +1,10 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { publicMetadata } from '@/lib/public-seo';
 import Link from 'next/link';
 
 // 🚀 MASTER SEO METADATA
-export const metadata: Metadata = {
-  title: 'Hubungi Kami | Layanan Donatur mukhlasin.or.id',
-  description: 'Memiliki pertanyaan mengenai program infak, sedekah subuh, atau cara pembayaran? Hubungi tim admin resmi mukhlasin.or.id (Yayasan Darul Mukhlasin Kroya, Cilacap) sekarang.',
-  keywords: ['kontak mukhlasin', 'yayasan darul mukhlasin kroya', 'nomor whatsapp mukhlasin', 'alamat mukhlasin.or.id', 'layanan donatur cilacap'],
-  alternates: {
-    canonical: '/kontak',
-  },
-};
+export const metadata: Metadata = publicMetadata("/kontak", "Hubungi Kami | Layanan Donatur mukhlasin.or.id", "Memiliki pertanyaan mengenai program infak, sedekah subuh, atau cara pembayaran? Hubungi tim admin resmi mukhlasin.or.id (Yayasan Darul Mukhlasin Kroya, Cilacap) sekarang.");
 
 export default function KontakPage() {
   // Nomor WA resmi baru sesuai permintaan: +62 823-2943-8278

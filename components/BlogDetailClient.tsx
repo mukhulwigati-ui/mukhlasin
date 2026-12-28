@@ -49,7 +49,7 @@ const portableTextComponents = {
   block: {
     // 🚀 Teks paragraf diperbesar menjadi text-base (16px) hingga text-lg (18px) di layar besar
     normal: ({ children }: any) => <p className="mb-5 text-base sm:text-lg leading-relaxed text-slate-800">{children}</p>,
-    h1: ({ children }: any) => <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-8 mb-4 tracking-tight">{children}</h1>,
+    h1: ({ children }: any) => <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900 mt-8 mb-4 tracking-tight">{children}</h2>,
     h2: ({ children }: any) => <h2 className="text-lg sm:text-xl font-bold text-slate-900 mt-6 mb-3 tracking-tight">{children}</h2>,
     h3: ({ children }: any) => <h3 className="text-base sm:text-lg font-bold text-slate-800 mt-5 mb-2.5">{children}</h3>,
     blockquote: ({ children }: any) => <blockquote className="border-l-4 border-[#0d5c91] pl-4 italic my-5 text-slate-700 bg-sky-50/60 py-3">{children}</blockquote>,
@@ -62,13 +62,15 @@ const portableTextComponents = {
 
 interface BlogDetailClientProps {
   slug: string;
+  initialData?: any;
 }
 
-export default function BlogDetailClient({ slug }: BlogDetailClientProps) {
-  const [data, setData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+export default function BlogDetailClient({ slug, initialData }: BlogDetailClientProps) {
+  const [data, setData] = useState<any>(initialData || null);
+  const [loading, setLoading] = useState(!initialData);
 
   useEffect(() => {
+    if (initialData) return;
     fetch(`/api/news/${slug}?v=` + Date.now())
       .then((res) => res.json())
       .then((json) => {
@@ -79,7 +81,7 @@ export default function BlogDetailClient({ slug }: BlogDetailClientProps) {
         console.error('Fetch blog detail error:', err);
         setLoading(false);
       });
-  }, [slug]);
+  }, [slug, initialData]);
 
   if (loading) {
     return (
@@ -157,7 +159,7 @@ export default function BlogDetailClient({ slug }: BlogDetailClientProps) {
           <div className="space-y-2 w-full pt-1">
             <div className="overflow-hidden bg-gray-100 aspect-[16/9] w-full border border-gray-200/80 shadow-inner">
               <img 
-                src={typeof article?.imageUrl === 'string' ? article.imageUrl : '/images/placeholder.jpg'} 
+                src={typeof article?.imageUrl === 'string' && article.imageUrl ? article.imageUrl : '/images/og-home.jpg'} 
                 alt={renderSafeString(article?.alt, titleString)} 
                 className="w-full h-full object-cover" 
               />
