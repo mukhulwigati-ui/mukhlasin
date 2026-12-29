@@ -5,7 +5,8 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { PortableText } from '@portabletext/react';
 import { ArrowLeft, Share2, Copy, Check, MessageCircle } from 'lucide-react';
-import { createClient } from '@/lib/supabase/client'; 
+import { createClient } from '@/lib/supabase/client';
+import ZakatCalculator from '@/components/ZakatCalculator'; 
 
 // ===================================================================
 // 1. HEADER KHUSUS DETAIL PROGRAM
@@ -24,9 +25,9 @@ function DetailHeader({ title = 'Program Donasi', onOpenShare }: { title?: strin
           <ArrowLeft className="w-5 h-5 text-white" />
         </button>
 
-        <h1 className="text-sm sm:text-base font-bold text-white tracking-tight truncate max-w-[220px] sm:max-w-[280px]">
+        <p className="text-sm sm:text-base font-bold text-white tracking-tight truncate max-w-[220px] sm:max-w-[280px]">
           {title}
-        </h1>
+        </p>
 
         <button
           onClick={onOpenShare}
@@ -44,110 +45,7 @@ function DetailHeader({ title = 'Program Donasi', onOpenShare }: { title?: strin
 // 2. IN-LINE WIDGET KALKULATOR ZAKAT
 // ===================================================================
 function EmbeddedZakatCalculator({ onApplyAmount }: { onApplyAmount: (val: string) => void }) {
-  const [activeTab, setActiveTab] = useState<'penghasilan' | 'maal' | 'emas'>('penghasilan');
-  const [input1, setInput1] = useState('');
-  const [input2, setInput2] = useState('');
-
-  const HARGA_EMAS = 1400000; 
-  const NISHAB_TAHUNAN = 85 * HARGA_EMAS;
-  const NISHAB_BULANAN = Math.round(NISHAB_TAHUNAN / 12);
-
-  const formatRupiah = (val: string) => {
-    const raw = val.replace(/[^0-9]/g, '');
-    return raw ? Number(raw).toLocaleString('id-ID') : '';
-  };
-  const getNum = (val: string) => Number(val.replace(/\./g, '')) || 0;
-
-  let totalZakat = 0;
-  let isWajib = false;
-
-  if (activeTab === 'penghasilan') {
-    const total = getNum(input1) + getNum(input2);
-    isWajib = total >= NISHAB_BULANAN;
-    totalZakat = isWajib ? Math.round(total * 0.025) : 0;
-  } else if (activeTab === 'maal') {
-    const total = getNum(input1) + getNum(input2);
-    isWajib = total >= NISHAB_TAHUNAN;
-    totalZakat = isWajib ? Math.round(total * 0.025) : 0;
-  } else if (activeTab === 'emas') {
-    const berat = Number(input1) || 0;
-    isWajib = berat >= 85;
-    totalZakat = isWajib ? Math.round((berat * HARGA_EMAS) * 0.025) : 0;
-  }
-
-  return (
-    <div className="border border-gray-200 bg-white overflow-hidden my-4 shadow-sm rounded-xl">
-      <div className="flex border-b border-gray-200 text-xs font-bold bg-gray-50">
-        <button
-          onClick={() => { setActiveTab('penghasilan'); setInput1(''); setInput2(''); }}
-          className={`flex-1 py-3 text-center border-b-2 transition cursor-pointer ${activeTab === 'penghasilan' ? 'text-emerald-900 border-emerald-900 bg-white' : 'text-slate-500 border-transparent'}`}
-        >
-          PENGHASILAN
-        </button>
-        <button
-          onClick={() => { setActiveTab('maal'); setInput1(''); setInput2(''); }}
-          className={`flex-1 py-3 text-center border-b-2 transition cursor-pointer ${activeTab === 'maal' ? 'text-emerald-900 border-emerald-900 bg-white' : 'text-slate-500 border-transparent'}`}
-        >
-          MAAL
-        </button>
-        <button
-          onClick={() => { setActiveTab('emas'); setInput1(''); setInput2(''); }}
-          className={`flex-1 py-3 text-center border-b-2 transition cursor-pointer ${activeTab === 'emas' ? 'text-emerald-900 border-emerald-900 bg-white' : 'text-slate-500 border-transparent'}`}
-        >
-          EMAS
-        </button>
-      </div>
-      <div className="p-4 space-y-4 text-left">
-        {activeTab !== 'emas' ? (
-          <>
-            <div>
-              <label className="text-xs sm:text-sm font-medium text-slate-600 block mb-1.5">Pendapatan Utama / Tabungan Per Bulan (Rp)</label>
-              <input
-                type="text"
-                className="w-full border border-gray-300 px-3.5 py-2.5 text-sm sm:text-base font-semibold text-slate-800 focus:outline-emerald-900 rounded-lg"
-                placeholder="0"
-                value={input1}
-                onChange={(e) => setInput1(formatRupiah(e.target.value))}
-              />
-            </div>
-            <div>
-              <label className="text-xs sm:text-sm font-medium text-slate-600 block mb-1.5">Tunjangan / Bonus / THR (Rp)</label>
-              <input
-                type="text"
-                className="w-full border border-gray-300 px-3.5 py-2.5 text-sm sm:text-base font-semibold text-slate-800 focus:outline-emerald-900 rounded-lg"
-                placeholder="0"
-                value={input2}
-                onChange={(e) => setInput2(formatRupiah(e.target.value))}
-              />
-            </div>
-          </>
-        ) : (
-          <div>
-            <label className="text-xs sm:text-sm font-medium text-slate-600 block mb-1.5">Total Berat Emas (Gram)</label>
-            <input
-              type="number"
-              className="w-full border border-gray-300 px-3.5 py-2.5 text-sm sm:text-base font-semibold text-slate-800 focus:outline-emerald-900 rounded-lg"
-              placeholder="Contoh: 90"
-              value={input1}
-              onChange={(e) => setInput1(e.target.value)}
-            />
-          </div>
-        )}
-        <div className="bg-emerald-50/60 border border-emerald-100 p-4 text-center space-y-2 rounded-xl">
-          <span className="text-xs sm:text-sm font-semibold text-slate-500 uppercase tracking-wide block">Estimasi Wajib Zakat Anda</span>
-          <span className="text-xl sm:text-2xl font-extrabold text-emerald-900 block">Rp {totalZakat.toLocaleString('id-ID')}</span>
-          <button
-            disabled={totalZakat <= 0}
-            onClick={() => onApplyAmount(totalZakat.toLocaleString('id-ID'))}
-            className="w-full bg-emerald-900 hover:bg-emerald-950 text-white text-xs sm:text-sm font-bold py-2.5 uppercase tracking-wider disabled:bg-gray-300 transition shadow-sm cursor-pointer rounded-lg"
-          >
-            Masukkan ke Form Nominal 📥
-          </button>
-        </div>
-        <p className="text-[11px] sm:text-xs text-slate-400 text-center">Nilai di atas adalah estimasi. Zakat wajib ditunaikan jika harta mencapai nishab dan haul.</p>
-      </div>
-    </div>
-  );
+  return <ZakatCalculator onApplyAmount={onApplyAmount} />;
 }
 
 // ===================================================================
@@ -313,10 +211,12 @@ const DonationFormFields = ({
 // ===================================================================
 interface CampaignDetailClientProps {
   slug: string;
+  initialTitle?: string;
+  initialDescription?: string;
   referral: string | null;
 }
 
-export default function CampaignDetailClient({ slug, referral }: CampaignDetailClientProps) {
+export default function CampaignDetailClient({ slug, referral, initialTitle, initialDescription }: CampaignDetailClientProps) {
   const [program, setProgram] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [amount, setAmount] = useState('10.000'); 
@@ -532,10 +432,10 @@ export default function CampaignDetailClient({ slug, referral }: CampaignDetailC
       .then((res) => res.json())
       .then((json) => {
         if (json.success && json.data) {
-          const cleanParamSlug = decodeURIComponent(slug).toLowerCase().replace(/[^a-z0-9]/g, '');
+          const cleanParamSlug = slug.toLowerCase();
           
           const found = json.data.find((p: any) => {
-            const cleanDbSlug = (p.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const cleanDbSlug = (p.slug || '').toLowerCase();
             return cleanDbSlug === cleanParamSlug || p.slug === slug || p._id === slug;
           });
 
@@ -560,7 +460,7 @@ export default function CampaignDetailClient({ slug, referral }: CampaignDetailC
   if (loading) return (
     <div className="min-h-screen bg-gray-50">
       <DetailHeader title="Program Donasi" onOpenShare={() => setIsShareModalOpen(true)} />
-      <div className="text-center py-20 text-slate-500 font-medium text-sm sm:text-base">Memuat detail program...</div>
+      <div className="text-center py-12 px-4 text-slate-500 font-medium text-sm sm:text-base"><h1 className="font-bold text-xl text-slate-900">{initialTitle || "Program kebaikan"}</h1>{initialDescription && <p className="mt-3">{initialDescription}</p>}<p className="mt-4">Memuat detail program...</p></div>
     </div>
   );
 

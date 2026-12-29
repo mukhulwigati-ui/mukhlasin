@@ -1,14 +1,9 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { publicMetadata } from '@/lib/public-seo';
 import Link from 'next/link';
 
-export const metadata: Metadata = {
-  title: 'Pusat Bantuan | mukhlasin.or.id',
-  description: 'Butuh bantuan terkait layanan donasi, metode pembayaran, atau informasi platform? Tim Admin mukhlasin.or.id siap membantu kebutuhan Anda.',
-  alternates: {
-    canonical: '/bantuan',
-  },
-};
+export const metadata: Metadata = publicMetadata("/bantuan", "Pusat Bantuan", "Butuh bantuan terkait layanan donasi, metode pembayaran, atau informasi platform? Tim Admin mukhlasin.or.id siap membantu kebutuhan Anda.");
 
 export default function BantuanPage() {
   return (
@@ -74,7 +69,7 @@ export default function BantuanPage() {
           
           <div className="flex flex-col gap-2.5">
             <Link 
-              href="https://wa.me/6281225147373" 
+              href="https://wa.me/6282329438278" 
               target="_blank"
               className="inline-flex items-center justify-center gap-2 bg-emerald-500 hover:bg-emerald-400 font-bold text-xs sm:text-sm uppercase tracking-wider py-3 transition shadow-sm text-white"
             >

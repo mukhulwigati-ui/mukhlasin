@@ -46,8 +46,27 @@ const nextConfig: NextConfig = {
    * SECURITY HEADERS
    * ============================================================
    */
+  async redirects() {
+    return [
+      {source:"/news/:slug",destination:"/blog/:slug",permanent:true},
+      {source:"/news",destination:"/blog",permanent:true},
+      {source:"/zakat",destination:"/kalkulator",permanent:true},
+      {source:"/campaign/zakat-maal-dan-penghasilan",destination:"/kalkulator",permanent:true},
+      {source:"/campaign/mendesak",destination:"/program?section=mendesak",permanent:true},
+      {source:"/campaign/unggulan",destination:"/program?section=unggulan",permanent:true},
+      {source:"/campaign/pilihan",destination:"/program?section=pilihan",permanent:true},
+      {source:"/images/placeholder.jpg",destination:"/images/og-home.jpg",permanent:true},
+      {source:"/images/banner-utama.png",destination:"/images/og-home.jpg",permanent:true},
+    ];
+  },
+
   async headers() {
     return [
+      ...["/login","/akun","/donasi-saya","/favorit","/pengaturan","/notifikasi","/kuitansi","/referral","/fundraiser/stats","/studio","/auth","/pay-qris","/donation","/thank-you","/checkout"].map(path => ({
+        source: path + "/:path*",
+        headers: [{key: "X-Robots-Tag", value: "noindex, nofollow"}, {key: "Cache-Control", value: "private, no-store"}],
+      })),
+      {source:"/search", headers:[{key:"X-Robots-Tag",value:"noindex, follow"}]},
       {
         source: "/:path*",
         headers: [

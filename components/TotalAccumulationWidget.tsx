@@ -76,19 +76,19 @@ export default function TotalAccumulationWidget() {
             </span>
           )}
           <span className="text-[10px] text-gray-400 font-medium leading-none">
-            Disalurkan
+            Terkumpul
           </span>
         </div>
 
-        {/* KOTAK 2: JUMLAH DONATUR */}
+        {/* KOTAK 2: JUMLAH DONASI */}
         <div className="p-3 sm:p-4 flex flex-col items-center justify-center text-center space-y-1.5 transition-colors hover:bg-gray-50/60">
           <span className="text-[10px] sm:text-xs font-extrabold text-gray-500 uppercase tracking-tight flex items-center gap-1">
-            <span>🤝</span> DONATUR
+            <span>🤝</span> DONASI
           </span>
           {stats.totalDonors > 0 ? (
             <span className="text-xs sm:text-sm font-extrabold text-gray-800 tracking-tight leading-snug">
               {stats.totalDonors.toLocaleString('id-ID')}{' '}
-              <span className="text-[10px] font-bold text-gray-400 uppercase">Jiwa</span>
+              <span className="text-[10px] font-bold text-gray-400 uppercase">Catatan</span>
             </span>
           ) : (
             <span className="text-xs sm:text-sm font-extrabold text-emerald-600 uppercase tracking-tight block">
@@ -96,7 +96,7 @@ export default function TotalAccumulationWidget() {
             </span>
           )}
           <span className="text-[10px] text-gray-400 font-medium leading-none">
-            {stats.totalDonors > 0 ? 'Terverifikasi' : 'Kebaikan'}
+            {stats.totalDonors > 0 ? 'Tercatat' : 'Kebaikan'}
           </span>
         </div>
 

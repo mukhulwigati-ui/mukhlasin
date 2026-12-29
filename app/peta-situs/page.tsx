@@ -20,13 +20,13 @@ export const revalidate = 0;
  */
 
 export const metadata: Metadata = {
-  title: "Peta Situs Resmi (Sitemap) | mukhlasin.or.id",
+  title: "Peta Situs Resmi",
 
   description:
     "Indeks navigasi lengkap seluruh program donasi, zakat digital, infak kemanusiaan, wakaf, dan kabar berita pembaruan mukhlasin.or.id (Yayasan Darul Mukhlasin Kroya, Cilacap).",
 
   alternates: {
-    canonical: "https://mukhlasin.or.id/peta-situs",
+    canonical: "https://www.mukhlasin.or.id/peta-situs",
   },
 
   robots: {
@@ -44,12 +44,12 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: "Peta Situs Resmi (Sitemap) | mukhlasin.or.id",
+    title: "Peta Situs Resmi",
 
     description:
       "Akses cepat seluruh struktur halaman program kebaikan dan transparansi laporan mukhlasin.or.id.",
 
-    url: "https://mukhlasin.or.id/peta-situs",
+    url: "https://www.mukhlasin.or.id/peta-situs",
     siteName: "mukhlasin.or.id",
     locale: "id_ID",
     type: "website",
@@ -86,12 +86,13 @@ const halamanInti = [
   },
   {
     title: "Kalkulator Zakat Otomatis",
-    url: "/zakat",
+    url: "/kalkulator",
   },
   {
-    title: "Portal Fundraiser & Statistik",
-    url: "/fundraiser/stats",
+    title: "Daftar Program Kebaikan",
+    url: "/program",
   },
+  {title:"Blog & Berita",url:"/blog"},
   {
     title: "Tentang Kami & Legalitas",
     url: "/tentang-kami",
@@ -111,7 +112,7 @@ const halamanInti = [
 const sitemapQuery = `
 {
   "programs": *[
-    _type == "program" &&
+    _type in ["program","campaign"] && active != false &&
     defined(slug.current)
   ] | order(_createdAt desc) {
     title,
@@ -120,7 +121,7 @@ const sitemapQuery = `
   },
 
   "news": *[
-    _type == "news" &&
+    _type == "news" && (!defined(publishedAt) || publishedAt <= now()) &&
     defined(slug.current)
   ] | order(publishedAt desc) {
     title,
@@ -240,7 +241,7 @@ export default async function PetaSitusPage() {
                     {item.title}
 
                     <span className="mt-0.5 block break-all text-[11px] font-normal text-slate-400">
-                      {`https://mukhlasin.or.id${item.url}`}
+                      {`https://www.mukhlasin.or.id${item.url}`}
                     </span>
                   </Link>
                 </li>
@@ -260,7 +261,7 @@ export default async function PetaSitusPage() {
             {programs.length > 0 ? (
               <ul className="max-h-[400px] space-y-3 overflow-y-auto pr-1 text-xs font-medium text-slate-800 sm:text-sm">
                 {programs.map((item) => {
-                  const url = `/campaign/${item.slug}`;
+                  const url = `/campaign/${encodeURIComponent(item.slug)}`;
 
                   return (
                     <li
@@ -274,7 +275,7 @@ export default async function PetaSitusPage() {
                         {item.title}
 
                         <span className="mt-0.5 block break-all text-[11px] font-normal text-slate-400">
-                          {`https://mukhlasin.or.id${url}`}
+                          {`https://www.mukhlasin.or.id${url}`}
                         </span>
                       </Link>
                     </li>
@@ -300,7 +301,7 @@ export default async function PetaSitusPage() {
             {news.length > 0 ? (
               <ul className="max-h-[400px] space-y-3 overflow-y-auto pr-1 text-xs font-medium text-slate-800 sm:text-sm">
                 {news.map((item) => {
-                  const url = `/news/${item.slug}`;
+                  const url = `/blog/${encodeURIComponent(item.slug)}`;
 
                   return (
                     <li
@@ -314,7 +315,7 @@ export default async function PetaSitusPage() {
                         {item.title}
 
                         <span className="mt-0.5 block break-all text-[11px] font-normal text-slate-400">
-                          {`https://mukhlasin.or.id${url}`}
+                          {`https://www.mukhlasin.or.id${url}`}
                         </span>
                       </Link>
                     </li>

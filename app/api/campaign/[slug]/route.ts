@@ -1,24 +1,17 @@
 // app/api/campaign/[slug]/route.ts
 import { NextResponse } from 'next/server';
-import { createClient } from '@sanity/client';
+import { publicClient as client } from '@/lib/public-content';
 
 export const dynamic = 'force-dynamic';
 
-const client = createClient({
-  // 🚀 Menggunakan fallback aman agar lolos saat build statis / Vercel
-  projectId: process.env.NEXT_SANITY_PROJECT_ID || process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'ks29gg6v',
-  dataset: process.env.NEXT_SANITY_DATASET || process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
-  useCdn: false, // Wajib false agar data langsung ditarik real-time
-  apiVersion: '2024-01-01',
-  token: process.env.SANITY_API_TOKEN,
-});
+
 
 export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
     const { slug } = await params;
 
     // 🚀 Query lengkap untuk menarik data kampanye, gambar, serta relasi donatur & laporan
-    const query = `*[(_type == "program" || _type == "campaign") && (slug.current == $slug || slug == $slug)][0] {
+    const query = `*[(_type == "program" || _type == "campaign") && active != false && (slug.current == $slug || slug == $slug)][0] {
       _id,
       title,
       "slug": coalesce(slug.current, slug),
@@ -68,6 +61,6 @@ export async function GET(request: Request, { params }: { params: Promise<{ slug
     });
   } catch (error: any) {
     console.error('🔥 Gagal memuat detail campaign:', error);
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+    return NextResponse.json({ success: false, error: "Program sementara tidak tersedia." }, { status: 500 });
   }
 }

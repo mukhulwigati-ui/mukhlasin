@@ -1,16 +1,10 @@
 import React from 'react';
 import type { Metadata } from 'next';
+import { publicMetadata } from '@/lib/public-seo';
 import Link from 'next/link';
 
 // 🚀 OPTIMASI SEO MASTER
-export const metadata: Metadata = {
-  title: 'Syarat & Ketentuan | mukhlasin.or.id',
-  description: 'Syarat dan ketentuan resmi penggunaan platform layanan digital mukhlasin.or.id. Pelajari panduan hak, kewajiban pengguna, dan mekanisme operasional Yayasan Darul Mukhlasin Kroya.',
-  keywords: ['syarat ketentuan mukhlasin.or.id', 'regulasi online', 'kebijakan yayasan', 'panduan'],
-  alternates: {
-    canonical: '/syarat-ketentuan',
-  },
-};
+export const metadata: Metadata = publicMetadata("/syarat-ketentuan", "Syarat & Ketentuan", "Syarat dan ketentuan resmi penggunaan platform layanan digital mukhlasin.or.id. Pelajari panduan hak, kewajiban pengguna, dan mekanisme operasional Yayasan Darul Mukhlasin Kroya.");
 
 export default function SyaratKetentuanPage() {
   return (

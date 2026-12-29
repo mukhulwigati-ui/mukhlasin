@@ -1,6 +1,8 @@
 // app/page.tsx
 
 import React from 'react';
+import Link from 'next/link';
+import { SITE_URL as CANONICAL_SITE } from '@/lib/public-seo';
 import type { Metadata } from 'next';
 import { createClient } from '@sanity/client';
 
@@ -22,7 +24,7 @@ const HOME_TITLE =
   'mukhlasin.or.id | Yayasan Darul Mukhlasin Kroya';
 
 const HOME_DESCRIPTION =
-  'Platform sedekah, zakat, dan wakaf terpercaya.';
+  'Kenali program kebaikan, kegiatan dan layanan Yayasan Darul Mukhlasin Kroya, Cilacap.';
 
 // ============================================================================
 // HOMEPAGE OPEN GRAPH IMAGE
@@ -52,26 +54,27 @@ export const metadata: Metadata = {
   // --------------------------------------------------------------------------
 
   metadataBase: new URL(SITE_URL),
+  robots: {index:true,follow:true,googleBot:{index:true,follow:true,"max-image-preview":"large"}},
 
   // --------------------------------------------------------------------------
   // TITLE
   // --------------------------------------------------------------------------
 
-  title: HOME_TITLE,
+  title: { absolute: HOME_TITLE },
 
   // --------------------------------------------------------------------------
   // DESCRIPTION
   // --------------------------------------------------------------------------
 
   description:
-    'Salurkan sedekah, infak, zakat, dan wakaf terbaik Anda melalui program terpercaya di mukhlasin.or.id.',
+    'Informasi yayasan, program kebaikan, kalkulator zakat dan kabar Yayasan Darul Mukhlasin Kroya, Cilacap.',
 
   // --------------------------------------------------------------------------
   // CANONICAL
   // --------------------------------------------------------------------------
 
   alternates: {
-    canonical: SITE_URL,
+    canonical: CANONICAL_SITE + "/",
   },
 
   // --------------------------------------------------------------------------
@@ -248,7 +251,7 @@ export default async function HomePage() {
       },
 
       "mendesak": *[
-        _type in ["program", "campaign", "donasi"] &&
+        _type in ["program", "campaign", "donasi"] && active != false && defined(slug.current) &&
         sectionType == "mendesak"
       ] | order(_createdAt desc)[0...4] {
         "id": _id,
@@ -260,9 +263,7 @@ export default async function HomePage() {
         ),
 
         "slug": coalesce(
-          slug.current,
-          slug,
-          _id
+          slug.current
         ),
 
         "image": coalesce(
@@ -288,11 +289,11 @@ export default async function HomePage() {
           30
         ),
 
-        "donors": donors
+        "donorsCount": coalesce(donorsCount, count(donors), 0)
       },
 
       "unggulan": *[
-        _type in ["program", "campaign", "donasi"] &&
+        _type in ["program", "campaign", "donasi"] && active != false && defined(slug.current) &&
         sectionType == "unggulan"
       ] | order(_createdAt desc)[0...4] {
         "id": _id,
@@ -304,9 +305,7 @@ export default async function HomePage() {
         ),
 
         "slug": coalesce(
-          slug.current,
-          slug,
-          _id
+          slug.current
         ),
 
         "image": coalesce(
@@ -332,11 +331,11 @@ export default async function HomePage() {
           30
         ),
 
-        "donors": donors
+        "donorsCount": coalesce(donorsCount, count(donors), 0)
       },
 
       "pilihan": *[
-        _type in ["program", "campaign", "donasi"] &&
+        _type in ["program", "campaign", "donasi"] && active != false && defined(slug.current) &&
         sectionType == "pilihan"
       ] | order(_createdAt desc)[0...6] {
         "id": _id,
@@ -348,9 +347,7 @@ export default async function HomePage() {
         ),
 
         "slug": coalesce(
-          slug.current,
-          slug,
-          _id
+          slug.current
         ),
 
         "image": coalesce(
@@ -376,7 +373,7 @@ export default async function HomePage() {
           30
         ),
 
-        "donors": donors
+        "donorsCount": coalesce(donorsCount, count(donors), 0)
       }
     }`;
 
@@ -405,12 +402,11 @@ export default async function HomePage() {
 
           imageUrl:
             item.imageUrl ||
-            'https://images.unsplash.com/photo-1532629345422-7515f3d16bb9?q=80&w=1200&auto=format&fit=crop',
+            '/images/banner.png',
 
-          linkUrl:
-            item.linkUrl
-              ? `/campaign/${item.linkUrl}`
-              : undefined,
+          linkUrl: typeof item.linkUrl === "string" && /^[a-zA-Z0-9][a-zA-Z0-9_-]{0,199}$/.test(item.linkUrl)
+            ? `/campaign/${item.linkUrl}`
+            : "/program",
         })
       );
     }
@@ -429,7 +425,7 @@ export default async function HomePage() {
             'Mari Salurkan Kebaikan Bersama mukhlasin.or.id',
 
           imageUrl:
-            'https://images.unsplash.com/photo-1532629345422-7515f3d16bb9?q=80&w=1200&auto=format&fit=crop',
+            '/images/banner.png',
         },
       ];
     }
@@ -461,6 +457,14 @@ export default async function HomePage() {
     <main className="min-h-screen bg-gray-50 flex flex-col items-center justify-start w-full overflow-x-hidden pb-24">
       <div className="w-full max-w-md mx-auto px-3 py-4 space-y-4">
 
+        <section className="bg-white border border-gray-200 rounded-xl p-4 text-left">
+          <h1 className="font-extrabold text-xl text-slate-900">Yayasan Darul Mukhlasin Kroya, Cilacap</h1>
+          <p className="text-sm text-slate-600 mt-2">Informasi program sedekah, infak dan kegiatan sosial yayasan, serta panduan menghitung zakat.</p>
+          <div className="flex flex-wrap gap-3 mt-3 text-sm font-semibold text-emerald-800">
+            <Link href="/program">Program kebaikan</Link><Link href="/tentang-kami">Tentang yayasan</Link><Link href="/kalkulator">Kalkulator zakat</Link><Link href="/blog">Kabar yayasan</Link>
+          </div>
+        </section>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{__html: JSON.stringify({"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":CANONICAL_SITE+"/#organization","name":"Yayasan Darul Mukhlasin Kroya","url":CANONICAL_SITE+"/","logo":CANONICAL_SITE+"/images/logo.png"},{"@type":"WebSite","name":"Mukhlasin","url":CANONICAL_SITE+"/","publisher":{"@id":CANONICAL_SITE+"/#organization"},"inLanguage":"id"}]}).replace(/</g, "\\u003c")}} />
         {/* ==================================================================
             HERO
         ================================================================== */}
