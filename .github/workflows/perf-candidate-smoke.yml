@@ -1,0 +1,85 @@
+name: Temporary exact-candidate performance smoke
+on:
+  push:
+    branches: ['ci/perf-smoke-20270102']
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_SANITY_PROJECT_ID: 'a45erd4y'
+      NEXT_PUBLIC_SANITY_DATASET: production
+      NEXT_PUBLIC_SUPABASE_URL: https://example.invalid
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: local-public-test-key
+      SUPABASE_URL: https://example.invalid
+      SUPABASE_SERVICE_ROLE_KEY: local-test-key
+      EXACT_CANDIDATE: '5db1736976526990c4b44c3ed86f451180113c99'
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Fetch exact public candidate; no write credentials
+        run: |
+          mkdir candidate
+          cd candidate
+          git init -q
+          git fetch -q --depth=1 https://github.com/mukhulwigati-ui/mukhlasin.git "$EXACT_CANDIDATE"
+          git checkout -q --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$EXACT_CANDIDATE"
+          node --version
+          npm --version
+      - name: Reproduce repository dependencies with locked studio peer
+        working-directory: candidate
+        run: |
+          test "$(node -p "require('./package-lock.json').packages['node_modules/styled-components'].version")" = '6.5.3'
+          npm install --legacy-peer-deps --no-save --no-audit --no-fund styled-components@6.5.3
+          node -p "require('styled-components/package.json').version"
+      - name: TypeScript and unit checks
+        working-directory: candidate
+        run: |
+          ./node_modules/.bin/tsc --noEmit
+          node --test tests/*.test.mjs
+      - name: Build production bundle
+        working-directory: candidate
+        run: npm run build
+      - name: Smoke public routes and optimized images (GET only)
+        working-directory: candidate
+        shell: bash
+        run: |
+          npm run start -- -p 4175 > /tmp/site-smoke.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -fsS --max-time 15 http://127.0.0.1:4175/ -o /tmp/home-smoke.html; then break; fi
+            sleep 2
+          done
+          test -s /tmp/home-smoke.html
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Check(HTMLParser):
+              images=[]
+              canonical=[]
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  if tag=='link' and a.get('rel')=='canonical': self.canonical.append(a.get('href'))
+                  if tag=='img': self.images.append(a)
+          p=Check()
+          p.feed(Path('/tmp/home-smoke.html').read_text())
+          assert 'https://www.mukhlasin.or.id/' in p.canonical, p.canonical
+          assert any('logo-mukhlasin.png' in i.get('src','') and i.get('srcset') for i in p.images)
+          print('Homepage canonical and responsive header logo present')
+          PY
+          for url in /program /blog /kalkulator /sitemap.xml /robots.txt; do
+            code=$(curl -sS --max-time 45 -o /dev/null -w '%{http_code}' "http://127.0.0.1:4175$url")
+            echo "$url $code"
+            test "$code" = '200'
+          done
+          curl -fsS --max-time 60 -H 'Accept: image/webp,image/*,*/*' "http://127.0.0.1:4175/_next/image?url=%2Fimages%2Flogo-mukhlasin.png&w=384&q=75" -o /tmp/logo-smoke
+          test "$(wc -c < /tmp/logo-smoke)" -lt 50000
+          file /tmp/logo-smoke
+          echo 'GET-only production smoke passed; no deployment or uploads.'
