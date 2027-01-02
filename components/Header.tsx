@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter, usePathname } from 'next/navigation';
 import { Search } from 'lucide-react';
 import NotificationDropdown from './NotificationDropdown';
@@ -31,9 +32,14 @@ export default function Header() {
         {/* 1. Logo Yayasan (Mukhlasin) */}
         <Link href="/" className="flex items-center shrink-0">
           <div className="relative h-9 w-auto flex items-center overflow-hidden">
-            <img 
+            <Image
               src="/images/logo-mukhlasin.png" 
-              alt="Logo mukhlasin.or.id" 
+              alt="Logo mukhlasin.or.id"
+              width={3780}
+              height={784}
+              sizes="174px"
+              loading="eager"
+              decoding="async"
               className="h-full w-auto object-contain" 
             />
           </div>

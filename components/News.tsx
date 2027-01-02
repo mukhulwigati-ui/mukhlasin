@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { publicImageProps, restoreOriginalImage } from '@/lib/editorial-image';
 
 export default function News() {
   const [newsList, setNewsList] = useState<any[]>([]);
@@ -71,7 +72,10 @@ export default function News() {
               {/* Gambar Thumbnail Kiri */}
               <div className="relative w-28 sm:w-32 aspect-[16/10] rounded-none overflow-hidden shrink-0 bg-gray-100">
                 <img
-                  src={news.image || '/images/placeholder.jpg'}
+                  {...publicImageProps(news.image || '/images/placeholder.jpg', '(min-width: 640px) 128px, 112px', [160, 240, 320])}
+                  loading="lazy"
+                  decoding="async"
+                  onError={(e) => restoreOriginalImage(e.currentTarget, news.image || '/images/placeholder.jpg')}
                   alt={news.title}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                 />
