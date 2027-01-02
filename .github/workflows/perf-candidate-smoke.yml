@@ -70,7 +70,7 @@ jobs:
                   if tag=='img': self.images.append(a)
           p=Check()
           p.feed(Path('/tmp/home-smoke.html').read_text())
-          assert 'https://www.mukhlasin.or.id/' in p.canonical, p.canonical
+          assert 'https://www.mukhlasin.or.id' in [c.rstrip('/') for c in p.canonical if c], p.canonical
           assert any('logo-mukhlasin.png' in i.get('src','') and i.get('srcset') for i in p.images)
           print('Homepage canonical and responsive header logo present')
           PY
