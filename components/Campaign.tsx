@@ -3,6 +3,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { publicImageProps, restoreOriginalImage } from '@/lib/editorial-image';
 
 interface CampaignItem {
   id: string;
@@ -54,7 +55,7 @@ export default function Campaign({ initialData = [], mendesak = [], unggulan = [
               return (
                 <Link key={item.id} href={`/campaign/${item.slug}`} className="group border border-gray-200/90 overflow-hidden p-3 bg-gray-50/60 space-y-2.5 block hover:shadow-md transition rounded-xl">
                   <div className="aspect-[16/10] bg-gray-200 overflow-hidden relative rounded-lg">
-                    <img src={item.image || "/images/og-home.jpg"} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    <img {...publicImageProps(item.image || "/images/og-home.jpg", "(min-width: 640px) 184px, calc(100vw - 104px)", [320, 480, 640])} loading="lazy" decoding="async" onError={(e) => restoreOriginalImage(e.currentTarget, item.image || "/images/og-home.jpg")} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                     {item.daysLeft && (
                       <span className="absolute top-2 left-2 bg-emerald-800 text-white text-[10px] font-bold px-2 py-0.5 shadow rounded-md">
                         {item.daysLeft} hari lagi
@@ -98,7 +99,7 @@ export default function Campaign({ initialData = [], mendesak = [], unggulan = [
               return (
                 <Link key={item.id} href={`/campaign/${item.slug}`} className="group border border-gray-200/90 overflow-hidden p-3 bg-gray-50/60 space-y-2.5 block hover:shadow-md transition rounded-xl">
                   <div className="aspect-[16/10] bg-gray-200 overflow-hidden rounded-lg">
-                    <img src={item.image || "/images/og-home.jpg"} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    <img {...publicImageProps(item.image || "/images/og-home.jpg", "(min-width: 640px) 184px, calc(100vw - 104px)", [320, 480, 640])} loading="lazy" decoding="async" onError={(e) => restoreOriginalImage(e.currentTarget, item.image || "/images/og-home.jpg")} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                   </div>
                   <h3 className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 leading-snug group-hover:text-emerald-800 transition-colors">{item.title}</h3>
                   <div className="space-y-1">
@@ -135,7 +136,7 @@ export default function Campaign({ initialData = [], mendesak = [], unggulan = [
               return (
                 <Link key={item.id} href={`/campaign/${item.slug}`} className="group flex gap-3.5 items-center border-b border-gray-100 pb-3.5 last:border-none block hover:opacity-90 transition">
                   <div className="w-28 sm:w-32 aspect-[16/10] bg-gray-200 overflow-hidden shrink-0 shadow-inner rounded-lg">
-                    <img src={item.image || "/images/og-home.jpg"} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                    <img {...publicImageProps(item.image || "/images/og-home.jpg", "(min-width: 640px) 128px, 112px", [160, 240, 320])} loading="lazy" decoding="async" onError={(e) => restoreOriginalImage(e.currentTarget, item.image || "/images/og-home.jpg")} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                   </div>
                   <div className="flex-1 space-y-1.5 py-0.5">
                     <h3 className="text-xs sm:text-sm font-bold text-slate-800 line-clamp-2 leading-snug group-hover:text-emerald-800 transition-colors">{item.title}</h3>

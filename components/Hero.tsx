@@ -3,6 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { publicImageProps, restoreOriginalImage } from '@/lib/editorial-image';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { X, UserPlus, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
@@ -117,13 +118,27 @@ export default function Hero({ initialBanners = [] }: HeroProps) {
                 }`}
               >
                 <Link href={banner.linkUrl || '#'} className="block w-full h-full relative">
-                  <Image
-                    src={banner.imageUrl}
-                    alt={banner.title || 'Hero Banner'}
-                    fill
-                    className="object-cover object-center"
-                    unoptimized
-                  />
+                  {banner.imageUrl.startsWith('/images/') ? (
+                    <Image
+                      src={banner.imageUrl}
+                      alt={banner.title || 'Hero Banner'}
+                      fill
+                      sizes="(min-width: 448px) 390px, calc(100vw - 60px)"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      fetchPriority={index === 0 ? 'high' : 'low'}
+                      className="object-cover object-center"
+                    />
+                  ) : (
+                    <img
+                      {...publicImageProps(banner.imageUrl, '(min-width: 448px) 390px, calc(100vw - 60px)', [320, 480, 640, 800])}
+                      alt={banner.title || 'Hero Banner'}
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      fetchPriority={index === 0 ? 'high' : 'low'}
+                      decoding="async"
+                      className="absolute inset-0 h-full w-full object-cover object-center"
+                      onError={(e) => restoreOriginalImage(e.currentTarget, banner.imageUrl)}
+                    />
+                  )}
                 </Link>
               </div>
             );
